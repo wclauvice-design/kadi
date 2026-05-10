@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Compte - KADI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Toast -->
+    <div id="toast" class="toast">Message</div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">🛒 KADI</a>
+        <div class="search-bar">
+            <input type="text" placeholder="Rechercher...">
+            <button>🔍</button>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">🏠 Accueil</a>
+            <a href="a-propos.html">ℹ️ À propos</a>
+            <a href="contact.html">📧 Contact</a>
+            <a href="panier.html">🛒 Panier</a>
+            <a href="compte.html" style="color: #ff6b00;">👤 Compte</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="page-header">
+        <h1>👤 Mon Compte</h1>
+        <p>Gérez vos informations et commandes</p>
+    </header>
+
+    <!-- Contenu -->
+    <div class="compte-container" id="compte-container">
+        <!-- Le contenu change selon connexion ou non -->
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-section">
+            <h4>KADI</h4>
+            <p>Votre marketplace de confiance depuis 2026.</p>
+        </div>
+        <div class="footer-section">
+            <h4>Liens rapides</h4>
+            <a href="index.html">Accueil</a>
+            <a href="a-propos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <div class="footer-section">
+            <h4>Service client</h4>
+            <a href="#">Livraison</a>
+            <a href="#">Retours</a>
+            <a href="#">FAQ</a>
+        </div>
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>📧 contact@kadi.com</p>
+            <p>📱 +971568934905</p>
+        </div>
+        <div class="footer-bottom">
+            © 2026 KADI. Tous droits réservés.
+        </div>
+    </footer>
+
+    <script>
+        // Vérifie si l'utilisateur est connecté
+        let utilisateur = JSON.parse(localStorage.getItem('utilisateur')) || null;
+
+        function afficherCompte() {
+            let container = document.getElementById('compte-container');
+            
+            if (utilisateur) {
+                // Utilisateur connecté
+                container.innerHTML = `
+                    <div class="compte-profil">
+                        <div class="profil-header">
+                            <div class="profil-avatar">👤</div>
+                            <div class="profil-info">
+                                <h2>${utilisateur.prenom} ${utilisateur.nom}</h2>
+                                <p>${utilisateur.email}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="profil-sections">
+                            <div class="profil-section">
+                                <h3>📦 Mes commandes</h3>
+                                <p>Vous n'avez pas encore passé de commande.</p>
+                                <a href="index.html" class="btn-action">Découvrir nos produits</a>
+                            </div>
+                            
+                            <div class="profil-section">
+                                <h3>❤️ Ma wishlist</h3>
+                                <p>Votre wishlist est vide.</p>
+                                <a href="index.html" class="btn-action">Ajouter des favoris</a>
+                            </div>
+                            
+                            <div class="profil-section">
+                                <h3>📍 Mes adresses</h3>
+                                <p>Aucune adresse enregistrée.</p>
+                                <button class="btn-action" onclick="ajouterAdresse()">Ajouter une adresse</button>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-deconnexion" onclick="deconnexion()">Se déconnecter</button>
+                    </div>
+                `;
+            } else {
+                // Non connecté - formulaires
+                container.innerHTML = `
+                    <div class="compte-forms">
+                        <div class="form-box">
+                            <h2>🔐 Connexion</h2>
+                            <form id="form-connexion" onsubmit="return connexion(event)">
+                                <div class="form-groupe">
+                                    <label>Email</label>
+                                    <input type="email" id="login-email" required placeholder="votre@email.com">
+                                </div>
+                                <div class="form-groupe">
+                                    <label>Mot de passe</label>
+                                    <input type="password" id="login-password" required placeholder="••••••••">
+                                </div>
+                                <button type="submit" class="btn-submit">Se connecter</button>
+                            </form>
+                        </div>
+                        
+                        <div class="form-divider">
+                            <span>ou</span>
+                        </div>
+                        
+                        <div class="form-box">
+                            <h2>📝 Inscription</h2>
+                            <form id="form-inscription" onsubmit="return inscription(event)">
+                                <div class="form-groupe">
+                                    <label>Prénom</label>
+                                    <input type="text" id="reg-prenom" required placeholder="Jean">
+                                </div>
+                                <div class="form-groupe">
+                                    <label>Nom</label>
+                                    <input type="text" id="reg-nom" required placeholder="Dupont">
+                                </div>
+                                <div class="form-groupe">
+                                    <label>Email</label>
+                                    <input type="email" id="reg-email" required placeholder="jean@email.com">
+                                </div>
+                                <div class="form-groupe">
+                                    <label>Mot de passe</label>
+                                    <input type="password" id="reg-password" required placeholder="8 caractères minimum" minlength="6">
+                                </div>
+                                <div class="form-groupe">
+                                    <label>Confirmer le mot de passe</label>
+                                    <input type="password" id="reg-password2" required placeholder="••••••••">
+                                </div>
+                                <button type="submit" class="btn-submit">Créer mon compte</button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function inscription(event) {
+            event.preventDefault();
+            
+            let prenom = document.getElementById('reg-prenom').value;
+            let nom = document.getElementById('reg-nom').value;
+            let email = document.getElementById('reg-email').value;
+            let password = document.getElementById('reg-password').value;
+            let password2 = document.getElementById('reg-password2').value;
+            
+            // Vérifications
+            if (password !== password2) {
+                montrerToast('Les mots de passe ne correspondent pas');
+                return false;
+            }
+            
+            // Vérifie si l'email existe déjà
+            let utilisateurs = JSON.parse(localStorage.getItem('utilisateurs')) || [];
+            let existe = utilisateurs.find(u => u.email === email);
+            
+            if (existe) {
+                montrerToast('Cet email est déjà utilisé');
+                return false;
+            }
+            
+            // Crée le nouvel utilisateur
+            let nouvelUtilisateur = {
+                id: Date.now(),
+                prenom: prenom,
+                nom: nom,
+                email: email,
+                password: password, // En vrai, il faudrait hasher !
+                dateInscription: new Date().toISOString()
+            };
+            
+            utilisateurs.push(nouvelUtilisateur);
+            localStorage.setItem('utilisateurs', JSON.stringify(utilisateurs));
+            localStorage.setItem('utilisateur', JSON.stringify(nouvelUtilisateur));
+            
+            utilisateur = nouvelUtilisateur;
+            montrerToast('Compte créé avec succès !');
+            afficherCompte();
+            
+            return false;
+        }
+
+        function connexion(event) {
+            event.preventDefault();
+            
+            let email = document.getElementById('login-email').value;
+            let password = document.getElementById('login-password').value;
+            
+            let utilisateurs = JSON.parse(localStorage.getItem('utilisateurs')) || [];
+            let trouve = utilisateurs.find(u => u.email === email && u.password === password);
+            
+            if (trouve) {
+                localStorage.setItem('utilisateur', JSON.stringify(trouve));
+                utilisateur = trouve;
+                montrerToast('Connexion réussie !');
+                afficherCompte();
+            } else {
+                montrerToast('Email ou mot de passe incorrect');
+            }
+            
+            return false;
+        }
+
+        function deconnexion() {
+            localStorage.removeItem('utilisateur');
+            utilisateur = null;
+            montrerToast('Déconnexion réussie');
+            afficherCompte();
+        }
+
+        function ajouterAdresse() {
+            montrerToast('Fonctionnalité à venir !');
+        }
+
+        function montrerToast(message) {
+            let toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Init
+        afficherCompte();
+    </script>
+
+</body>
+</html>

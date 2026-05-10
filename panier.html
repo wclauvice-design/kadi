@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Panier - KADI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Toast -->
+    <div id="toast" class="toast">Action effectuée !</div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">🛒 KADI</a>
+        <div class="search-bar">
+            <input type="text" placeholder="Rechercher...">
+            <button>🔍</button>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">🏠 Accueil</a>
+            <a href="a-propos.html">ℹ️ À propos</a>
+            <a href="contact.html">📧 Contact</a>
+            <a href="panier.html" style="color: #ff6b00;">🛒 Panier</a>
+            <a href="compte.html">👤 Compte</a>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="page-header">
+        <h1>🛒 Mon Panier</h1>
+        <p>Vérifiez vos articles avant de commander</p>
+    </header>
+
+    <!-- Contenu panier -->
+    <div class="panier-container">
+        
+        <!-- Liste des articles -->
+        <div class="panier-articles">
+            <h2>Articles (<span id="nombre-articles">0</span>)</h2>
+            <div id="liste-articles">
+                <!-- Les articles s'affichent ici -->
+            </div>
+        </div>
+
+        <!-- Résumé commande -->
+        <div class="panier-resume-commande">
+            <h2>Résumé de la commande</h2>
+            
+            <div class="resume-ligne">
+                <span>Sous-total</span>
+                <span id="sous-total">0€</span>
+            </div>
+            
+            <div class="resume-ligne">
+                <span>Livraison</span>
+                <span id="frais-livraison">Gratuite</span>
+            </div>
+            
+            <div class="resume-ligne promo">
+                <span>Code promo</span>
+                <div class="code-promo">
+                    <input type="text" id="input-promo" placeholder="Entrez un code">
+                    <button onclick="appliquerPromo()">Appliquer</button>
+                </div>
+            </div>
+            
+            <div class="resume-ligne total">
+                <span>Total</span>
+                <span id="total-commande">0€</span>
+            </div>
+            
+            <button class="btn-commander" onclick="passerCommande()">
+                Passer la commande
+            </button>
+            
+            <p class="info-livraison">🚚 Livraison gratuite dès 50€ d'achat</p>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-section">
+            <h4>KADI</h4>
+            <p>Votre marketplace de confiance depuis 2026.</p>
+        </div>
+        <div class="footer-section">
+            <h4>Liens rapides</h4>
+            <a href="index.html">Accueil</a>
+            <a href="a-propos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <div class="footer-section">
+            <h4>Service client</h4>
+            <a href="#">Livraison</a>
+            <a href="#">Retours</a>
+            <a href="#">FAQ</a>
+        </div>
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>📧 contact@kadi.com</p>
+            <p>📱 +971568934905</p>
+        </div>
+        <div class="footer-bottom">
+            © 2026 KADI. Tous droits réservés.
+        </div>
+    </footer>
+
+    <script>
+    // Récupère le panier
+    let panier = JSON.parse(localStorage.getItem('panier')) || {};
+    console.log('Panier au chargement:', panier); // Debug
+    
+    let promoActive = false;
+    let reduction = 0;
+
+    function mettreAJourPanier() {
+        let listeHTML = '';
+        let nombreArticles = 0;
+        let sousTotal = 0;
+
+        // Parcourt tous les produits du panier
+        for (let nom in panier) {
+            if (panier[nom] && panier[nom].quantite > 0) {
+                let produit = panier[nom];
+                nombreArticles += produit.quantite;
+                sousTotal += produit.prix * produit.quantite;
+                
+                listeHTML += `
+                    <div class="article-panier">
+                        <div class="article-info">
+                            <h3>${nom}</h3>
+                            <p class="article-prix-unit">${produit.prix}€ / unité</p>
+                        </div>
+                        <div class="article-quantite">
+                            <button onclick="modifierQuantite('${nom}', -1)">−</button>
+                            <span>${produit.quantite}</span>
+                            <button onclick="modifierQuantite('${nom}', 1)">+</button>
+                        </div>
+                        <div class="article-total">
+                            <strong>${produit.prix * produit.quantite}€</strong>
+                        </div>
+                        <button class="btn-supprimer" onclick="supprimerArticle('${nom}')">🗑️</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Si panier vide
+        if (nombreArticles === 0) {
+            listeHTML = '<p class="panier-vide">Votre panier est vide. <a href="index.html">Continuer les achats</a></p>';
+        }
+
+        // Met à jour l'affichage
+        document.getElementById('liste-articles').innerHTML = listeHTML;
+        document.getElementById('nombre-articles').textContent = nombreArticles;
+        document.getElementById('sous-total').textContent = sousTotal + '€';
+        
+        // Frais de livraison
+        let fraisLivraison = sousTotal >= 50 ? 0 : 5.99;
+        document.getElementById('frais-livraison').textContent = fraisLivraison === 0 ? 'Gratuite' : fraisLivraison + '€';
+        
+        // Total
+        let total = sousTotal + fraisLivraison;
+        if (promoActive) {
+            total = total * (1 - reduction);
+        }
+        document.getElementById('total-commande').textContent = total.toFixed(2) + '€';
+        
+        // Sauvegarde
+        localStorage.setItem('panier', JSON.stringify(panier));
+        
+        console.log('Panier mis à jour:', panier); // Debug
+    }
+
+    function modifierQuantite(nom, changement) {
+        console.log('Modifier:', nom, changement); // Debug
+        if (panier[nom]) {
+            panier[nom].quantite += changement;
+            if (panier[nom].quantite <= 0) {
+                delete panier[nom];
+            }
+            mettreAJourPanier();
+        }
+    }
+
+    function supprimerArticle(nom) {
+        console.log('Supprimer:', nom); // Debug
+        delete panier[nom];
+        mettreAJourPanier();
+        montrerToast('Article supprimé');
+    }
+
+    function appliquerPromo() {
+        let code = document.getElementById('input-promo').value.toUpperCase();
+        if (code === 'BIENVENUE10') {
+            promoActive = true;
+            reduction = 0.10;
+            montrerToast('Code promo appliqué : -10%');
+        } else {
+            montrerToast('Code promo invalide');
+        }
+        mettreAJourPanier();
+    }
+
+    function passerCommande() {
+        let nombreArticles = 0;
+        for (let nom in panier) nombreArticles += panier[nom].quantite;
+        
+        if (nombreArticles === 0) {
+            montrerToast('Votre panier est vide !');
+            return;
+        }
+        
+        alert('Commande passée ! Total : ' + document.getElementById('total-commande').textContent);
+        panier = {};
+        localStorage.setItem('panier', JSON.stringify(panier));
+        mettreAJourPanier();
+    }
+
+    function montrerToast(message) {
+        let toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Initialise au chargement
+    mettreAJourPanier();
+</script>

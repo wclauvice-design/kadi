@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - KADI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Toast -->
+    <div id="toast" class="toast">Message envoyé avec succès !</div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">🛒 KADI</a>
+        <div class="search-bar">
+            <input type="text" placeholder="Rechercher...">
+            <button>🔍</button>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">🏠 Accueil</a>
+            <a href="a-propos.html">ℹ️ À propos</a>
+            <a href="contact.html" style="color: #ff6b00;">📧 Contact</a>
+            <a href="panier.html">🛒 Panier (<span id="nav-compteur">0</span>)</a>
+            <a href="compte.html">👤 Compte</a>
+        </div>
+    </nav>
+
+    <!-- Header page -->
+    <header class="page-header">
+        <h1>Contactez-nous</h1>
+        <p>Nous sommes là pour vous aider</p>
+    </header>
+
+    <!-- Contenu contact -->
+    <div class="contact-container">
+        
+        <!-- Infos -->
+        <div class="contact-infos">
+            <h2>📍 Nos coordonnées</h2>
+            <div class="info-item">
+                <span class="icon">📧</span>
+                <div>
+                    <strong>Email</strong>
+                    <p>contact@kadi.com</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <span class="icon">📱</span>
+                <div>
+                    <strong>Téléphone</strong>
+                    <p>+971568934905</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <span class="icon">📍</span>
+                <div>
+                    <strong>Adresse</strong>
+                    <p>123 Avenue des Champs-Élysées<br>75008 Paris, France</p>
+                </div>
+            </div>
+            <div class="info-item">
+                <span class="icon">🕐</span>
+                <div>
+                    <strong>Horaires</strong>
+                    <p>Lun-Ven : 9h-18h<br>Sam : 10h-16h</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="contact-form">
+            <h2>✉️ Envoyez-nous un message</h2>
+            <form id="formulaire-contact" action="https://formspree.io/f/mwvywalk" method="POST">
+                <div class="form-groupe">
+                    <label for="nom">Nom complet *</label>
+                    <input type="text" id="nom" name="nom" required placeholder="Jean Dupont">
+                </div>
+                
+                <div class="form-groupe">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required placeholder="jean@exemple.com">
+                </div>
+                
+                <div class="form-groupe">
+                    <label for="sujet">Sujet *</label>
+                    <select id="sujet" name="sujet" required>
+                        <option value="">Choisir un sujet...</option>
+                        <option value="commande">Question sur ma commande</option>
+                        <option value="produit">Renseignement produit</option>
+                        <option value="livraison">Problème de livraison</option>
+                        <option value="retour">Retour et remboursement</option>
+                        <option value="partenariat">Partenariat</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                
+                <div class="form-groupe">
+                    <label for="message">Message *</label>
+                    <textarea id="message" name="message" rows="5" required placeholder="Décrivez votre demande en détail..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-submit">Envoyer le message</button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-section">
+            <h4>KADI</h4>
+            <p>Votre marketplace de confiance depuis 2026.</p>
+        </div>
+        <div class="footer-section">
+            <h4>Liens rapides</h4>
+            <a href="index.html">Accueil</a>
+            <a href="a-propos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <div class="footer-section">
+            <h4>Service client</h4>
+            <a href="#">Livraison</a>
+            <a href="#">Retours</a>
+            <a href="#">FAQ</a>
+        </div>
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>📧 contact@kadi.com</p>
+            <p>📱 +971568934905</p>
+        </div>
+        <div class="footer-bottom">
+            © 2026 KADI. Tous droits réservés.
+        </div>
+    </footer>
+
+    <script>
+    // Panier navbar
+    let panier = JSON.parse(localStorage.getItem('panier')) || {};
+    let navCompteur = document.getElementById('nav-compteur');
+    if (navCompteur) {
+        let total = 0;
+        for (let nom in panier) total += panier[nom].quantite;
+        navCompteur.textContent = total;
+    }
+
+    // Toast
+    function montrerToast(message) {
+        let toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Formspree gère l'envoi automatiquement
+    document.getElementById('formulaire-contact').addEventListener('submit', function() {
+        montrerToast('Message envoyé ! Nous vous répondrons sous 24h.');
+    });
+</script>
+
+</body>
+</html>
